@@ -1,0 +1,70 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanner — RenewScope by Xyvara Labs</title><meta name="description" content="Paste or drop your bank statement CSV and find hidden subscriptions, price hikes and duplicate charges. Free, private, in your browser.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>">
+<link rel="stylesheet" href="style.css"></head><body>
+<header><div class="nav"><a class="logo" href="index.html"><span class="flame">🔁</span>Renew<span>Scope</span></a>
+<button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
+<nav class="links" id="links"><a href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="checks.html">Checks</a><a href="fixes.html">Cancel Guide</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a></nav></div></header>
+<main><section class="page"><p class="eyebrow">SCANNER · 100% IN YOUR BROWSER</p>
+<h1>Find your <em>subscription leaks</em></h1>
+<p class="lead">Drop a statement CSV or paste rows below. Nothing uploads — check your network tab if you like.</p>
+<div class="drop" id="drop">📄 Drop statement .csv / .txt here, or click to choose<input type="file" id="file" accept=".csv,.txt,.tsv" hidden></div>
+<textarea id="input" placeholder="Date,Description,Debit,Credit&#10;2026-07-05,UPI/NETFLIX.COM/482910,649.00,&#10;..."></textarea>
+<p class="cta"><button class="btn primary big-btn" id="scan">Scan statement →</button>
+<button class="btn big-btn" id="sample">Load sample</button>
+<button class="btn big-btn" id="copy" hidden>Copy Markdown report</button></p>
+<div id="out"></div>
+</section></main>
+<footer><div class="foot"><a class="logo" href="index.html"><span class="flame">🔁</span>Renew<span>Scope</span></a>
+<p class="mut">Free subscription leak detector by Xyvara Labs. Private — your statement never leaves your browser. No bank login, ever.</p>
+<div class="footbtns"><a href="index.html">Home</a><a href="scanner.html">Scanner</a><a href="checks.html">Checks</a><a href="fixes.html">Cancel Guide</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub ↗</a><a href="https://xyvara-labs.vercel.app" target="_blank" rel="noopener">Xyvara Labs ↗</a></div>
+<p class="mut small">© 2026 Xyvara Labs · MIT License</p></div></footer>
+<script type="module">
+import { parseStatement, analyse, buildReport, detectCurrency, fmt, iso, SAMPLE } from './src/core.js';
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let report = '';
+function flagHtml(f){
+  const cls = f.type==='dormant'||f.type==='annual' ? 'flag info' : f.type==='duplicate-channel' ? 'flag warnf' : 'flag';
+  return `<span class="${cls}" title="${esc(f.text)}">${esc(f.type)}</span>`;
+}
+function run(){
+  const text = $('input').value;
+  const txns = parseStatement(text);
+  const out = $('out');
+  if(!txns.length){ out.innerHTML = '<div class="card"><h3>No charges found</h3><p class="mut">Paste CSV rows with a date, description and debit/amount column — or load the sample to see the format.</p></div>'; return; }
+  const r = analyse(txns), cur = detectCurrency(text), s = r.summary;
+  report = buildReport(r, cur);
+  $('copy').hidden = false;
+  let h = `<div class="card glow"><p class="mut">${s.transactions} charges scanned · ${s.active} active subscriptions</p>
+  <div class="big">${cur}${fmt(s.monthlyBurn)}<span>/month · ${cur}${fmt(s.yearlyBurn)}/year</span></div>
+  <p class="mut">Total paid to these merchants in this statement: <b>${cur}${fmt(s.totalPaid)}</b>
+  ${s.hikes?` · <span class="bad">${s.hikes} price hike(s)</span>`:''}${s.trials?` · <span class="bad">${s.trials} trial conversion(s)</span>`:''}${s.duplicates?` · <span class="warn">${s.duplicates} duplicate route(s)</span>`:''}</p></div>`;
+  h += '<div class="card" style="margin-top:16px;overflow:auto"><table><tr><th>Subscription</th><th>Cadence</th><th>Charge</th><th>Per month</th><th>Next expected</th><th>Flags</th></tr>';
+  for(const sub of r.subs){
+    h += `<tr><td><b>${esc(sub.name)}</b><br><span class="mut small">${esc(sub.category)} · ${sub.count} charges · paid ${cur}${fmt(sub.totalPaid)}</span></td>
+    <td>${esc(sub.cadence)}</td><td>${cur}${fmt(sub.amount)}</td><td><b>${cur}${fmt(sub.monthly)}</b></td>
+    <td>${sub.dormant?'— dormant':iso(sub.nextDue)}</td>
+    <td>${sub.flags.map(flagHtml).join('')||'<span class="mut">—</span>'}${sub.flags.map(f=>`<div class="mut small">${esc(f.text)}</div>`).join('')}</td></tr>`;
+  }
+  h += '</table></div>';
+  if(r.possible.length){
+    h += '<div class="card" style="margin-top:16px"><h3>👀 Seen once — possible subscriptions</h3>' +
+      r.possible.map(p=>`<p class="mut"><b style="color:var(--txt)">${esc(p.name)}</b> — ${cur}${fmt(p.amount)} on ${iso(p.date)} · ${esc(p.hint)}</p>`).join('') + '</div>';
+  }
+  h += '<div class="card" style="margin-top:16px"><h3>✂️ Cancel checklist</h3>' +
+    r.subs.map(sub=>`<p class="mut">☐ <b style="color:var(--txt)">${esc(sub.name)}</b> (${cur}${fmt(sub.yearly)}/yr) — ${esc(sub.hint)}</p>`).join('') + '</div>';
+  out.innerHTML = h;
+  out.scrollIntoView({behavior:'smooth'});
+}
+$('scan').addEventListener('click', run);
+$('sample').addEventListener('click', () => { $('input').value = SAMPLE; run(); });
+$('copy').addEventListener('click', async e => { await navigator.clipboard.writeText(report); e.target.textContent = 'Copied ✓'; setTimeout(()=>e.target.textContent='Copy Markdown report',1500); });
+const drop = $('drop'), file = $('file');
+drop.addEventListener('click', () => file.click());
+file.addEventListener('change', async () => { if(file.files[0]){ $('input').value = await file.files[0].text(); run(); } });
+['dragover','dragleave','drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.toggle('over', ev==='dragover'); }));
+drop.addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if(f){ $('input').value = await f.text(); run(); } });
+var b=$('burger'),l=$('links');b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰';});
+</script>
+</body></html>

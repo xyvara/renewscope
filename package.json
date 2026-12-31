@@ -1,0 +1,1 @@
+{"name":"renewscope","version":"1.0.0","description":"Find hidden subscriptions in your bank statement: price hikes, trial conversions, duplicate charges. Free, private, 100% in your browser. No bank login.","license":"MIT","type":"module","scripts":{"demo":"node run.js","test":"node --test tests/*.test.js"}}

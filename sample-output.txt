@@ -1,0 +1,29 @@
+# RenewScope report
+
+**4 active subscriptions · ₹3,147/month · ₹37,764/year**
+
+Scanned 28 charges. Total paid to these merchants in the statement: ₹13,261.
+
+| Subscription | Cadence | Charge | Per month | Next expected | Flags |
+|---|---|---|---|---|---|
+| ChatGPT | monthly | ₹1,999 | ₹1,999 | 2026-12-31 | price-hike, trial-converted |
+| Netflix | monthly | ₹799 | ₹799 | 2027-01-05 | price-hike, duplicate-channel |
+| JioHotstar | monthly | ₹299 | ₹299 | — (dormant) | dormant |
+| Google One | monthly | ₹210 | ₹210 | 2027-01-03 | — |
+| Spotify | monthly | ₹139 | ₹139 | 2027-01-12 | price-hike |
+
+## Cancel checklist
+
+- [ ] **ChatGPT** (₹23,988/yr) — chatgpt.com → Settings → Subscription
+- [ ] **Netflix** (₹9,588/yr) — netflix.com/account → Cancel Membership
+- [ ] **JioHotstar** (₹3,588/yr) — App → Profile → My Account → Cancel plan
+- [ ] **Google One** (₹2,520/yr) — one.google.com → Settings
+- [ ] **Spotify** (₹1,668/yr) — spotify.com/account → Manage your plan
+
+## Seen once — possible subscriptions
+
+- Apple Services: ₹75 on 2026-09-18 — iPhone Settings → your name → Subscriptions
+- Amazon Prime: ₹1,499 on 2026-01-15 — amazon.in → Account → Prime membership
+
+_Generated locally by RenewScope (Xyvara Labs). Your statement never left your device._
+
