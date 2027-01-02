@@ -48,3 +48,5 @@ td{overflow-wrap:anywhere}
  td>div{overflow-wrap:anywhere}
  .card{padding:16px}
 }
+
+.logo{display:inline-flex;align-items:center;gap:8px}.logoimg{width:34px;height:34px;display:block}.svgico{width:30px;height:30px;color:var(--acc)}.svgico.sm{width:20px;height:20px;vertical-align:-4px;margin-right:6px}.ico{display:flex}

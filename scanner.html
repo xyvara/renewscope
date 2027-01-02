@@ -1,23 +1,23 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Scanner — RenewScope by Xyvara Labs</title><meta name="description" content="Paste or drop your bank statement CSV and find hidden subscriptions, price hikes and duplicate charges. Free, private, in your browser.">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔁</text></svg>">
+<link rel="icon" type="image/svg+xml" href="logo.svg">
 <link rel="stylesheet" href="style.css"></head><body>
-<header><div class="nav"><a class="logo" href="index.html"><span class="flame">🔁</span>Renew<span>Scope</span></a>
+<header><div class="nav"><a class="logo" href="index.html"><img class="logoimg" src="logo.svg" alt="" width="34" height="34">Renew<span>Scope</span></a>
 <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
 <nav class="links" id="links"><a href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a></nav></div></header>
 <main><section class="page"><p class="eyebrow">SCANNER · 100% IN YOUR BROWSER</p>
 <h1>Find your <em>subscription leaks</em></h1>
 <p class="lead">Drop a statement CSV or paste rows below. Nothing uploads — check your network tab if you like.</p>
-<div class="drop" id="drop">📄 Drop statement .csv / .txt here, or click to choose<input type="file" id="file" accept=".csv,.txt,.tsv" hidden></div>
+<div class="drop" id="drop"><svg class="svgico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg> Drop statement .csv / .txt here, or click to choose<input type="file" id="file" accept=".csv,.txt,.tsv" hidden></div>
 <textarea id="input" placeholder="Date,Description,Debit,Credit&#10;2026-07-05,UPI/NETFLIX.COM/482910,649.00,&#10;..."></textarea>
 <p class="cta"><button class="btn primary big-btn" id="scan">Scan statement →</button>
 <button class="btn big-btn" id="sample">Load sample</button>
 <button class="btn big-btn" id="copy" hidden>Copy Markdown report</button></p>
 <div id="out"></div>
 </section></main>
-<footer><div class="foot"><a class="logo" href="index.html"><span class="flame">🔁</span>Renew<span>Scope</span></a>
+<footer><div class="foot"><a class="logo" href="index.html"><img class="logoimg" src="logo.svg" alt="" width="34" height="34">Renew<span>Scope</span></a>
 <p class="mut">Free subscription leak detector by Xyvara Labs. Private — your statement never leaves your browser. No bank login, ever.</p>
-<div class="footbtns"><a href="index.html">Home</a><a href="scanner.html">Scanner</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub ↗</a><a href="https://xyvaralabs.cv" target="_blank" rel="noopener">Xyvara Labs ↗</a></div>
+
 <p class="mut small">© 2026 Xyvara Labs · MIT License</p></div></footer>
 <script type="module">
 import { parseStatement, analyse, buildReport, detectCurrency, fmt, iso, SAMPLE } from './src/core.js';
@@ -49,7 +49,7 @@ function run(){
   }
   h += '</tbody></table></div>';
   if(r.possible.length){
-    h += '<div class="card" style="margin-top:16px"><h3>👀 Seen once — possible subscriptions</h3>' +
+    h += '<div class="card" style="margin-top:16px"><h3><svg class="svgico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> Seen once — possible subscriptions</h3>' +
       r.possible.map(p=>`<p class="mut"><b style="color:var(--txt)">${esc(p.name)}</b> — ${cur}${fmt(p.amount)} on ${iso(p.date)} · ${esc(p.hint)}</p>`).join('') + '</div>';
   }
   h += '<div class="card" style="margin-top:16px"><h3>✂️ Cancel checklist</h3>' +
