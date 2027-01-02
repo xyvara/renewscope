@@ -79,3 +79,23 @@ test('empty input gives empty result, no crash', () => {
   const r = analyse(parseStatement(''));
   assert.equal(r.summary.subscriptions, 0);
 });
+
+test('semicolon CSV and european amounts', () => {
+  const txns = parseStatement('Date;Description;Debit\n2026-01-05;NETFLIX;1.999,00\n2026-02-05;NETFLIX;1.999,00');
+  assert.equal(txns.length, 2); assert.equal(txns[0].amount, 1999);
+});
+test('plain line picks charge not balance', () => {
+  const txns = parseStatement('05 Jan 2026 NETFLIX.COM 649.00 Dr 45210.55');
+  assert.equal(txns[0].amount, 649);
+});
+test('double charge within 3 days flagged', () => {
+  const csv = 'Date,Description,Debit,Credit\n2026-10-05,NETFLIX,649,\n2026-11-05,NETFLIX,649,\n2026-11-06,NETFLIX,649,\n2026-12-05,NETFLIX,649,';
+  const r = analyse(parseStatement(csv), new Date(2026, 11, 10));
+  assert.ok(r.subs[0].flags.some(f => f.type === 'double-charge'));
+});
+test('renews soon flagged', () => {
+  const csv = 'Date,Description,Debit,Credit\n2026-11-05,SPOTIFY,139,\n2026-12-05,SPOTIFY,139,';
+  const r = analyse(parseStatement(csv), new Date(2027, 0, 2));
+  assert.ok(r.subs[0].flags.some(f => f.type === 'renews-soon'));
+});
+test('amount with Dr suffix', () => { assert.equal(parseAmount('649.00 Dr'), 649); });

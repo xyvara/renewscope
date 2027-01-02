@@ -64,7 +64,9 @@ export function parseDate(s) {
 
 export function parseAmount(s) {
   if (s === null || s === undefined) return null;
-  s = String(s).replace(/[₹$€£,\s]/g, '').replace(/^\((.*)\)$/, '-$1');
+  s = String(s).trim().replace(/\b(dr|cr)\.?$/i, '').replace(/[₹$€£\s]/g, '').replace(/^\((.*)\)$/, '-$1');
+  if (/^-?\d{1,3}(\.\d{3})+,\d{2}$/.test(s)) s = s.replace(/\./g, '').replace(',', '.'); // 1.999,00
+  else s = s.replace(/,/g, '');
   if (!/^-?\d+(\.\d+)?$/.test(s)) return null;
   return Math.abs(parseFloat(s));
 }
@@ -90,17 +92,17 @@ export function detectCurrency(text) {
 
 // Parse a bank/card statement: CSV/TSV with a header row, or plain pasted lines.
 export function parseStatement(text) {
-  const lines = String(text || '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const lines = String(text || '').replace(/^\uFEFF/, '').split(/\r?\n/).map(l => l.trim()).filter(Boolean);
   const txns = [];
   if (!lines.length) return txns;
-  const delim = lines.some(l => l.includes('\t')) ? '\t' : ',';
+  const delim = ['\t',';', '|', ','].sort((a,b)=>lines.filter(l=>l.includes(b)).length-lines.filter(l=>l.includes(a)).length)[0];
   const headerIdx = lines.findIndex(l =>
-    /date/i.test(l) && /(desc|narrat|particular|merchant|details|transaction)/i.test(l));
+    /date/i.test(l) && /(desc|narrat|particular|merchant|details|transaction|payee|name)/i.test(l));
   if (headerIdx >= 0) {
     const head = splitCsvLine(lines[headerIdx], delim).map(h => h.toLowerCase());
     const col = re => head.findIndex(h => re.test(h));
     const dCol = col(/date/), nCol = col(/desc|narrat|particular|merchant|details|transaction/);
-    const debitCol = col(/debit|withdraw|dr\b|paid out|money out/);
+    const debitCol = col(/debit|withdraw|dr\b|paid out|money out|amount \(dr\)/);
     const creditCol = col(/credit|deposit|cr\b|paid in|money in/);
     const amtCol = col(/^amount|amount|value/);
     const typeCol = col(/type|dr\/cr|direction/);
@@ -135,7 +137,7 @@ export function parseStatement(text) {
     const desc = rest.replace(/(?:₹|Rs\.?|\$|€|£)?\s*[\d,]+(\.\d{2})?/g, ' ')
       .replace(/\b(dr|debit|inr)\b/gi, ' ').replace(/\s+/g, ' ').trim();
     if (desc.length < 2) continue;
-    txns.push({ date, desc, amount: amounts[amounts.length - 1] });
+    const drM = rest.match(/([\d,]+\.\d{2}|[\d,]{2,})\s*(?:dr|debit)\b/i); txns.push({ date, desc, amount: drM ? parseAmount(drM[1]) : amounts[0] });
   }
   return txns;
 }
@@ -201,10 +203,21 @@ export function analyse(txns, now = new Date()) {
       flags.push({ type: 'trial-converted', text: `Started at ${fmt(amounts[0])} (trial/intro), now ${fmt(last.amount)}` });
     if (g.channels.size >= 2 && g.known)
       flags.push({ type: 'duplicate-channel', text: 'Charged through 2+ routes (e.g. app store + card) — check you are not paying twice' });
+    for (let i = 1; i < charges.length; i++) {
+      const gap = Math.round((charges[i].date - charges[i-1].date) / DAY);
+      if (gap <= 3 && charges[i].amount === charges[i-1].amount && medGap >= 12)
+        flags.push({ type: 'double-charge', text: `Same amount charged twice within ${gap} day(s) around ${iso(charges[i].date)} — possible double billing` });
+    }
+    if (last.amount < first.amount * 0.95 && charges.length >= 3)
+      flags.push({ type: 'price-drop', text: `Price fell ${fmt(first.amount)} → ${fmt(last.amount)}` });
+    if (spread > 0.4 && cad.label !== 'irregular')
+      flags.push({ type: 'variable-amount', text: 'Amount changes a lot each time — usage-based bill, not a fixed plan' });
     const nextDue = new Date(last.date.getTime() + medGap * DAY);
     const overdueDays = Math.round((now - nextDue) / DAY);
     const dormant = overdueDays > medGap * 0.8;
     if (dormant) flags.push({ type: 'dormant', text: `No charge since ${iso(last.date)} — may already be cancelled, or billing paused` });
+    if (!dormant && overdueDays >= -7 && overdueDays <= 0)
+      flags.push({ type: 'renews-soon', text: `Next charge expected ${iso(nextDue)} — cancel before then if you do not want it` });
     if (cad.label === 'yearly') flags.push({ type: 'annual', text: 'Yearly plan — easy to forget, check before it renews' });
     const confidence = Math.min(100, 40 + charges.length * 10 + (spread < 0.05 ? 20 : spread < 0.3 ? 10 : 0) + (cad.label !== 'irregular' ? 10 : 0));
     subs.push({
@@ -229,6 +242,8 @@ export function analyse(txns, now = new Date()) {
     hikes: subs.filter(s => s.flags.some(f => f.type === 'price-hike')).length,
     duplicates: subs.filter(s => s.flags.some(f => f.type === 'duplicate-channel')).length,
     trials: subs.filter(s => s.flags.some(f => f.type === 'trial-converted')).length,
+    doubleCharges: subs.filter(s => s.flags.some(f => f.type === 'double-charge')).length,
+    renewsSoon: subs.filter(s => s.flags.some(f => f.type === 'renews-soon')).length,
   };
   return { subs, possible, summary };
 }

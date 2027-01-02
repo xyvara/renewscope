@@ -183,7 +183,7 @@ No `npm install` — zero dependencies.
 ### Run
 
 ```bash
-npm test                    # 15/15
+npm test                    # 20/20
 node run.js                 # sample report
 node run.js statement.csv   # your statement → Markdown report
 ```
