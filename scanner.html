@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header><div class="nav"><a class="logo" href="index.html"><img class="logoimg" src="logo.svg" alt="" width="34" height="34">Renew<span>Scope</span></a>
 <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="links" id="links"><a href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a></nav></div></header>
+<nav class="links" id="links"><a href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub</a></nav></div></header>
 <main><section class="page"><p class="eyebrow">SCANNER · 100% IN YOUR BROWSER</p>
 <h1>Find your <em>subscription leaks</em></h1>
 <p class="lead">Drop a statement CSV or paste rows below. Nothing uploads — check your network tab if you like.</p>
@@ -12,7 +12,7 @@
 <textarea id="input" placeholder="Date,Description,Debit,Credit&#10;2026-07-05,UPI/NETFLIX.COM/482910,649.00,&#10;..."></textarea>
 <p class="cta"><button class="btn primary big-btn" id="scan">Scan statement →</button>
 <button class="btn big-btn" id="sample">Load sample</button>
-<button class="btn big-btn" id="copy" hidden>Copy Markdown report</button></p>
+<button class="btn big-btn" id="copy" hidden>Copy report</button><button class="btn big-btn" id="dl" hidden>Download .md</button><button class="btn big-btn" id="clear">Clear</button></p>
 <div id="out"></div>
 </section></main>
 <footer><div class="foot"><a class="logo" href="index.html"><img class="logoimg" src="logo.svg" alt="" width="34" height="34">Renew<span>Scope</span></a>
@@ -35,7 +35,7 @@ function run(){
   if(!txns.length){ out.innerHTML = '<div class="card"><h3>No charges found</h3><p class="mut">Paste CSV rows with a date, description and debit/amount column — or load the sample to see the format.</p></div>'; return; }
   const r = analyse(txns), cur = detectCurrency(text), s = r.summary;
   report = buildReport(r, cur);
-  $('copy').hidden = false;
+  $('copy').hidden = false; $('dl').hidden = false;
   let h = `<div class="card glow"><p class="mut">${s.transactions} charges scanned · ${s.active} active subscriptions</p>
   <div class="big">${cur}${fmt(s.monthlyBurn)}<span>/month · ${cur}${fmt(s.yearlyBurn)}/year</span></div>
   <p class="mut">Total paid to these merchants in this statement: <b>${cur}${fmt(s.totalPaid)}</b>
@@ -50,16 +50,18 @@ function run(){
   h += '</tbody></table></div>';
   if(r.possible.length){
     h += '<div class="card" style="margin-top:16px"><h3><svg class="svgico sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg> Seen once — possible subscriptions</h3>' +
-      r.possible.map(p=>`<p class="mut"><b style="color:var(--txt)">${esc(p.name)}</b> — ${cur}${fmt(p.amount)} on ${iso(p.date)} · ${esc(p.hint)}</p>`).join('') + '</div>';
+      r.possible.map(p=>`<p class="mut"><b style="color:var(--ink)">${esc(p.name)}</b> — ${cur}${fmt(p.amount)} on ${iso(p.date)} · ${esc(p.hint)}</p>`).join('') + '</div>';
   }
-  h += '<div class="card" style="margin-top:16px"><h3>✂️ Cancel checklist</h3>' +
-    r.subs.map(sub=>`<p class="mut">☐ <b style="color:var(--txt)">${esc(sub.name)}</b> (${cur}${fmt(sub.yearly)}/yr) — ${esc(sub.hint)}</p>`).join('') + '</div>';
+  h += '<div class="card" style="margin-top:16px"><h3>Cancel checklist</h3>' +
+    r.subs.map(sub=>`<p class="mut"><label><input type="checkbox"> <b style="color:var(--ink)">${esc(sub.name)}</b> (${cur}${fmt(sub.yearly)}/yr) — ${esc(sub.hint)}</label></p>`).join('') + '</div>';
   out.innerHTML = h;
   out.scrollIntoView({behavior:'smooth'});
 }
 $('scan').addEventListener('click', run);
 $('sample').addEventListener('click', () => { $('input').value = SAMPLE; run(); });
-$('copy').addEventListener('click', async e => { await navigator.clipboard.writeText(report); e.target.textContent = 'Copied ✓'; setTimeout(()=>e.target.textContent='Copy Markdown report',1500); });
+$('copy').addEventListener('click', async e => { try{ await navigator.clipboard.writeText(report); e.target.textContent='Copied'; }catch(_){ e.target.textContent='Copy failed — use Download'; } setTimeout(()=>e.target.textContent='Copy report',1800); });
+$('dl').addEventListener('click', () => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([report],{type:'text/markdown'})); a.download='renewscope-report.md'; a.click(); URL.revokeObjectURL(a.href); });
+$('clear').addEventListener('click', () => { $('input').value=''; $('out').innerHTML=''; $('copy').hidden=true; $('dl').hidden=true; $('input').focus(); });
 const drop = $('drop'), file = $('file');
 drop.addEventListener('click', () => file.click());
 file.addEventListener('change', async () => { if(file.files[0]){ $('input').value = await file.files[0].text(); run(); } });
@@ -67,4 +69,4 @@ file.addEventListener('change', async () => { if(file.files[0]){ $('input').valu
 drop.addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if(f){ $('input').value = await f.text(); run(); } });
 var b=$('burger'),l=$('links');b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰';});
 </script>
-<nav class="bottomnav"><a class="" href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a class="" href="guide.html">Guide</a></nav></body></html>
+<nav class="bottomnav"><a class="" href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub</a></nav></body></html>

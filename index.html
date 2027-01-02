@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header><div class="nav"><a class="logo" href="index.html"><img class="logoimg" src="logo.svg" alt="" width="34" height="34">Renew<span>Scope</span></a>
 <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="links" id="links"><a class="on" href="index.html">Home</a><a class="" href="scanner.html">Scanner</a><a class="" href="pricing.html">Pricing</a><a class="" href="guide.html">Guide</a></nav></div></header>
+<nav class="links" id="links"><a class="on" href="index.html">Home</a><a class="" href="scanner.html">Scanner</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub</a></nav></div></header>
 <main>
 <section class="hero"><div><p class="eyebrow">FREE · PRIVATE · NO BANK LOGIN · NO UPLOAD</p>
 <h1>Your statement knows <em>what you forgot.</em></h1>
@@ -17,11 +17,28 @@
 <a class="btn primary" href="scanner.html">Try the sample →</a></div></section>
 <section class="grid">
 <a class="card tile" href="scanner.html"><div class="ico"><svg class="svgico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 3v5h-5"/></svg></div><h3>Scanner</h3><p class="mut">Monthly/yearly burn, next charge dates, flags, cancel checklist, Markdown report.</p><span class="go">Open scanner →</span></a>
-<a class="card tile" href="pricing.html"><div class="ico"><svg class="svgico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 8.5c-.7-1-4.6-1.2-4.6 1.2 0 2.8 5.2 1.4 5.2 4 0 2.4-4 2.2-4.8 1"/></svg></div><h3>Pricing</h3><p class="mut">What paid subscription trackers charge vs this free scan.</p><span class="go">Compare →</span></a>
-</section></main>
+<a class="card tile" href="#versus"><div class="ico"><svg class="svgico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 6v12M15 8.5c-.7-1-4.6-1.2-4.6 1.2 0 2.8 5.2 1.4 5.2 4 0 2.4-4 2.2-4.8 1"/></svg></div><h3>Why free?</h3><p class="mut">Paid trackers vs RenewScope — swipe the cards below.</p><span class="go">See versus ↓</span></a>
+</section><section class="versus" id="versus"><p class="eyebrow">VERSUS · SWIPE →</p>
+<h2>Paid tools vs <em>RenewScope</em></h2>
+<p class="lead">Why is this free? No server, no bank login, no account. Your statement is scanned inside your own browser, so there is almost nothing to charge you for. The code is open source — read it yourself.</p>
+<div class="vswipe">
+<article class="card vcard paid"><p class="vtag">PAID TRACKER</p><h3>Rocket Money Premium</h3><div class="big">$7–14<span>/month</span></div>
+<ul><li>Cancels subscriptions for you</li><li>Needs your bank login</li><li>US banks only</li><li>Your data lives on their server</li></ul></article>
+<article class="card vcard paid"><p class="vtag">PAID TRACKER</p><h3>Rocket Money Premium+</h3><div class="big">$15<span>/month + tax</span></div>
+<ul><li>Adds bill negotiation</li><li>That is $180 a year</li><li>Still needs your bank login</li><li>Another subscription to track</li></ul></article>
+<article class="card vcard free"><p class="vtag lime">RENEWSCOPE</p><h3>Free, forever</h3><div class="big">$0<span>no card, no account</span></div>
+<ul><li>Full scan: hikes, trials, duplicates, dormant</li><li>No bank login, nothing uploads</li><li>Any country, any CSV statement</li><li>MIT open source, 20/20 tests</li></ul>
+<a class="btn primary" href="scanner.html">Scan free →</a></article>
+<article class="card vcard"><p class="vtag">HONEST LIMIT</p><h3>What free cannot do</h3>
+<ul><li>It cannot cancel for you — you tap cancel yourself, steps are given</li><li>It only sees the statement you paste</li><li>No alerts next month — scan again when you like</li></ul>
+<p class="mut">For most people, seeing the list is the hard part.</p></article>
+</div>
+<p class="mut small">Paid prices checked 31 Dec 2026, sources in the GitHub README. Swipe sideways on phone, scroll on desktop.</p>
+</section>
+</main>
 <footer><div class="foot"><a class="logo" href="index.html"><img class="logoimg" src="logo.svg" alt="" width="34" height="34">Renew<span>Scope</span></a>
 <p class="mut">Free subscription leak detector by Xyvara Labs. Private — your statement never leaves your browser. No bank login, ever.</p>
 
 <p class="mut small">© 2026 Xyvara Labs · MIT License · Prices checked 31 Dec 2026, sources in the GitHub README</p></div></footer>
 <script>var b=document.getElementById('burger'),l=document.getElementById('links');b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰';});</script>
-<nav class="bottomnav"><a class="on" href="index.html">Home</a><a class="" href="scanner.html">Scanner</a><a class="" href="guide.html">Guide</a></nav></body></html>
+<nav class="bottomnav"><a class="on" href="index.html">Home</a><a class="" href="scanner.html">Scanner</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub</a></nav></body></html>
