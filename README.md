@@ -32,8 +32,6 @@ The demo shows:
 
 - **Home** — the problem, sample findings, paid-vs-free comparison
 - **Scanner** — drop a CSV or paste rows; monthly/yearly burn, per-subscription cadence, next expected charge, flags, cancel checklist, copyable Markdown report
-- **Checks** — every detection rule explained
-- **Cancel Guide** — exact cancel paths (Netflix, ChatGPT, App Store, UPI AutoPay mandates, card SI hubs)
 - **Pricing** — Rocket Money $7–15/month vs RenewScope $0
 - **Guide** — export your statement and scan in one minute
 
@@ -151,8 +149,6 @@ Sample result: **4 active subscriptions · ₹3,147/month · ₹37,764/year**, 1
 renewscope/
 ├── index.html          # Home — problem + sample findings
 ├── scanner.html        # The tool (drop CSV / paste rows)
-├── checks.html         # Every detection rule
-├── fixes.html          # Cancel guide
 ├── pricing.html        # Paid trackers vs free
 ├── guide.html          # One-minute scan guide
 ├── style.css           # Premium dark theme
@@ -231,3 +227,4 @@ GitHub search on 31 Dec 2026: `"recurring charges detector statement csv"` retur
 ## Team / Acknowledgments
 
 Built by **Xyvara Labs** — independent product engineering studio. Pricing research: Rocket Money Premium $7–14/month (sliding scale) and Premium+ $15/month + tax, checked 31 Dec 2026 against December 2026 pricing coverage. MIT License — use it, fork it, ship it.
+

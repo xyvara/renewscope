@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="style.css"></head><body>
 <header><div class="nav"><a class="logo" href="index.html"><span class="flame">🔁</span>Renew<span>Scope</span></a>
 <button class="burger" id="burger" aria-label="Menu" aria-expanded="false">☰</button>
-<nav class="links" id="links"><a href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="checks.html">Checks</a><a href="fixes.html">Cancel Guide</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a></nav></div></header>
+<nav class="links" id="links"><a href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a></nav></div></header>
 <main><section class="page"><p class="eyebrow">SCANNER · 100% IN YOUR BROWSER</p>
 <h1>Find your <em>subscription leaks</em></h1>
 <p class="lead">Drop a statement CSV or paste rows below. Nothing uploads — check your network tab if you like.</p>
@@ -17,7 +17,7 @@
 </section></main>
 <footer><div class="foot"><a class="logo" href="index.html"><span class="flame">🔁</span>Renew<span>Scope</span></a>
 <p class="mut">Free subscription leak detector by Xyvara Labs. Private — your statement never leaves your browser. No bank login, ever.</p>
-<div class="footbtns"><a href="index.html">Home</a><a href="scanner.html">Scanner</a><a href="checks.html">Checks</a><a href="fixes.html">Cancel Guide</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub ↗</a><a href="https://xyvaralabs.cv" target="_blank" rel="noopener">Xyvara Labs ↗</a></div>
+<div class="footbtns"><a href="index.html">Home</a><a href="scanner.html">Scanner</a><a href="pricing.html">Pricing</a><a href="guide.html">Guide</a><a href="https://github.com/xyvara/renewscope" target="_blank" rel="noopener">GitHub ↗</a><a href="https://xyvaralabs.cv" target="_blank" rel="noopener">Xyvara Labs ↗</a></div>
 <p class="mut small">© 2026 Xyvara Labs · MIT License</p></div></footer>
 <script type="module">
 import { parseStatement, analyse, buildReport, detectCurrency, fmt, iso, SAMPLE } from './src/core.js';
@@ -40,14 +40,14 @@ function run(){
   <div class="big">${cur}${fmt(s.monthlyBurn)}<span>/month · ${cur}${fmt(s.yearlyBurn)}/year</span></div>
   <p class="mut">Total paid to these merchants in this statement: <b>${cur}${fmt(s.totalPaid)}</b>
   ${s.hikes?` · <span class="bad">${s.hikes} price hike(s)</span>`:''}${s.trials?` · <span class="bad">${s.trials} trial conversion(s)</span>`:''}${s.duplicates?` · <span class="warn">${s.duplicates} duplicate route(s)</span>`:''}</p></div>`;
-  h += '<div class="card" style="margin-top:16px;overflow:auto"><table><tr><th>Subscription</th><th>Cadence</th><th>Charge</th><th>Per month</th><th>Next expected</th><th>Flags</th></tr>';
+  h += '<div class="card" style="margin-top:16px;overflow:auto"><table><thead><tr><th>Subscription</th><th>Cadence</th><th>Charge</th><th>Per month</th><th>Next expected</th><th>Flags</th></tr></thead><tbody>';
   for(const sub of r.subs){
-    h += `<tr><td><b>${esc(sub.name)}</b><br><span class="mut small">${esc(sub.category)} · ${sub.count} charges · paid ${cur}${fmt(sub.totalPaid)}</span></td>
-    <td>${esc(sub.cadence)}</td><td>${cur}${fmt(sub.amount)}</td><td><b>${cur}${fmt(sub.monthly)}</b></td>
-    <td>${sub.dormant?'— dormant':iso(sub.nextDue)}</td>
-    <td>${sub.flags.map(flagHtml).join('')||'<span class="mut">—</span>'}${sub.flags.map(f=>`<div class="mut small">${esc(f.text)}</div>`).join('')}</td></tr>`;
+    h += `<tr><td data-label="Subscription"><b>${esc(sub.name)}</b><br><span class="mut small">${esc(sub.category)} · ${sub.count} charges · paid ${cur}${fmt(sub.totalPaid)}</span></td>
+    <td data-label="Cadence">${esc(sub.cadence)}</td><td data-label="Charge">${cur}${fmt(sub.amount)}</td><td data-label="Per month"><b>${cur}${fmt(sub.monthly)}</b></td>
+    <td data-label="Next expected">${sub.dormant?'— dormant':iso(sub.nextDue)}</td>
+    <td data-label="Flags"><div>${sub.flags.map(flagHtml).join('')||'<span class="mut">—</span>'}${sub.flags.map(f=>`<div class="mut small">${esc(f.text)}</div>`).join('')}</div></td></tr>`;
   }
-  h += '</table></div>';
+  h += '</tbody></table></div>';
   if(r.possible.length){
     h += '<div class="card" style="margin-top:16px"><h3>👀 Seen once — possible subscriptions</h3>' +
       r.possible.map(p=>`<p class="mut"><b style="color:var(--txt)">${esc(p.name)}</b> — ${cur}${fmt(p.amount)} on ${iso(p.date)} · ${esc(p.hint)}</p>`).join('') + '</div>';
@@ -67,4 +67,4 @@ file.addEventListener('change', async () => { if(file.files[0]){ $('input').valu
 drop.addEventListener('drop', async e => { const f = e.dataTransfer.files[0]; if(f){ $('input').value = await f.text(); run(); } });
 var b=$('burger'),l=$('links');b.addEventListener('click',function(){var o=l.classList.toggle('open');b.setAttribute('aria-expanded',o);b.textContent=o?'✕':'☰';});
 </script>
-<nav class="bottomnav"><a class="" href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a class="" href="checks.html">Checks</a><a class="" href="fixes.html">Cancel</a><a class="" href="guide.html">Guide</a></nav></body></html>
+<nav class="bottomnav"><a class="" href="index.html">Home</a><a class="on" href="scanner.html">Scanner</a><a class="" href="guide.html">Guide</a></nav></body></html>
